@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Detail API – Swagger Docs</title>
+  <meta name="description" content="Interactive API documentation for the Job Detail scraping endpoint. Pass a detail URL to extract full job info from any portal." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #0f4c8a;
+      --accent2: #58a6ff;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --success: #3fb950;
+      --warn: #d29922;
+      --error: #f85149;
+      --radius: 10px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #0f1e2e 50%, #1a2740 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 32px 24px;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .logo-pill { display: flex; align-items: center; gap: 10px; background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%); padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-meta { flex: 1; }
+    .header-meta h1 { font-size: 22px; font-weight: 700; }
+    .header-meta p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .version-badge { background: var(--surface2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    .page-wrap { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+
+    .info-banner { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent2); border-radius: var(--radius); padding: 20px 24px; margin-bottom: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .info-item label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+    .info-item p { font-size: 14px; font-weight: 500; margin-top: 2px; }
+    .info-item code { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent2); }
+
+    /* Link tip box */
+    .link-tip {
+      background: rgba(31,111,235,0.08);
+      border: 1px solid rgba(31,111,235,0.25);
+      border-left: 4px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .link-tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .link-tip a { color: var(--accent2); text-decoration: none; }
+    .link-tip a:hover { text-decoration: underline; }
+
+    .endpoint-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px; }
+    .endpoint-header { display: flex; align-items: center; gap: 14px; padding: 18px 24px; cursor: pointer; user-select: none; transition: background 0.2s; }
+    .endpoint-header:hover { background: var(--surface2); }
+    .method-badge { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 6px; letter-spacing: 1px; flex-shrink: 0; }
+    .method-post { background: rgba(35,134,54,0.2); color: #56d364; border: 1px solid rgba(35,134,54,0.4); }
+    .endpoint-path { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; flex: 1; }
+    .endpoint-summary { font-size: 13px; color: var(--muted); flex: 1; }
+    .chevron { color: var(--muted); transition: transform 0.25s; font-size: 18px; }
+    .chevron.open { transform: rotate(180deg); }
+    .endpoint-body { display: none; border-top: 1px solid var(--border); }
+    .endpoint-body.open { display: block; }
+
+    .tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 24px; background: var(--surface2); }
+    .tab-btn { background: none; border: none; color: var(--muted); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; padding: 12px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; position: relative; bottom: -1px; }
+    .tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+    .tab-btn:hover:not(.active) { color: var(--text); }
+    .tab-panel { display: none; padding: 24px; }
+    .tab-panel.active { display: block; }
+
+    .fields-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .fields-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    .fields-table td { padding: 12px 12px; border-bottom: 1px solid rgba(48,54,61,0.5); font-size: 13px; vertical-align: top; }
+    .fields-table tr:last-child td { border-bottom: none; }
+    .fields-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .field-name { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: #f0883e; font-weight: 500; }
+    .field-type { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent2); background: rgba(31,111,235,0.1); padding: 2px 8px; border-radius: 4px; display: inline-block; }
+    .req-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; display: inline-block; }
+    .req-required { background: rgba(248,81,73,0.15); color: #f85149; border: 1px solid rgba(248,81,73,0.3); }
+    .req-optional { background: rgba(139,148,158,0.1); color: var(--muted); border: 1px solid var(--border); }
+    .field-desc { color: var(--text); font-size: 13px; }
+    .field-enum { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .enum-val { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: rgba(31,111,235,0.12); color: #79c0ff; border: 1px solid rgba(31,111,235,0.3); padding: 1px 7px; border-radius: 4px; }
+
+    /* Flow diagram */
+    .flow-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .flow-step-icon { font-size: 22px; }
+    .flow-step-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .flow-arrow { color: var(--muted); font-size: 20px; }
+
+    .try-panel { background: var(--surface2); border-radius: var(--radius); overflow: hidden; }
+    .editor-toolbar { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); }
+    .editor-label { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .btn-group { display: flex; gap: 8px; }
+    .btn { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; padding: 6px 16px; border-radius: 6px; border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+    .btn-execute { background: linear-gradient(135deg, #238636 0%, #2ea043 100%); color: #fff; }
+    .btn-execute:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-reset { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .btn-reset:hover { color: var(--text); }
+    .btn-copy { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+    .btn-copy:hover { color: var(--text); border-color: var(--accent2); }
+    .json-editor { width: 100%; background: #0d1117; color: #e6edf3; border: none; outline: none; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.7; padding: 20px; resize: vertical; min-height: 240px; tab-size: 2; }
+
+    .response-section { margin-top: 20px; }
+    .response-title { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .response-box { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .response-status-bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .status-pill { padding: 2px 10px; border-radius: 20px; font-weight: 700; font-size: 11px; }
+    .status-200 { background: rgba(63,185,80,0.15); color: #3fb950; border: 1px solid rgba(63,185,80,0.3); }
+    .status-idle { background: rgba(139,148,158,0.1); color: var(--muted); border: 1px solid var(--border); }
+    .response-time { color: var(--muted); font-size: 11px; margin-left: auto; }
+    .response-body { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.7; padding: 20px; white-space: pre-wrap; word-break: break-all; max-height: 440px; overflow-y: auto; }
+
+    .sample-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .sample-tab-btn { font-family: 'Inter', sans-serif; font-size: 12px; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.2s; }
+    .sample-tab-btn.active { background: rgba(31,111,235,0.15); color: var(--accent2); border-color: rgba(31,111,235,0.4); }
+
+    .schema-block { background: #0d1117; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.8; white-space: pre; overflow-x: auto; }
+
+    .json-key { color: #79c0ff; }
+    .json-str { color: #a5d6ff; }
+    .json-num { color: #f0883e; }
+    .json-bool { color: #ff7b72; }
+    .json-null { color: #8b949e; }
+
+    .err-code-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    .err-code-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .err-code-table td { padding: 10px 12px; border-bottom: 1px solid rgba(48,54,61,0.5); font-size: 13px; }
+    .err-code-table tr:last-child td { border-bottom: none; }
+    .http-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+    .c200 { color: var(--success); }
+    .c400 { color: var(--warn); }
+    .c500 { color: #f85149; }
+
+    .section-heading { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; margin: 32px 0 14px; display: flex; align-items: center; gap: 10px; }
+    .section-heading::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .info-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); background: var(--surface2); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; margin: 2px; }
+
+    .copied-toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--success); color: var(--success); padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; display: none; z-index: 999; }
+    .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* extracted fields grid */
+    .extracted-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .extracted-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .extracted-item .ei-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .extracted-item .ei-val { font-size: 12px; color: var(--text); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-pill">&#x1F50D; JobScraper</div>
+    <div class="header-meta">
+      <h1>Job Detail API</h1>
+      <p>Extract full structured job information from a specific job listing URL</p>
+    </div>
+    <span class="version-badge">v1.0.0 &middot; OAS 3.0</span>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <div class="info-banner">
+    <div class="info-item"><label>Base URL</label><p><code>https://api.jobscraper.io/v1</code></p></div>
+    <div class="info-item"><label>Content-Type</label><p><code>application/json</code></p></div>
+    <div class="info-item"><label>Auth Header</label><p><code>X-API-Key: &lt;your-key&gt;</code></p></div>
+    <div class="info-item"><label>Rate Limit</label><p><code>60 req / min</code></p></div>
+  </div>
+
+  <!-- Workflow tip -->
+  <div class="link-tip">
+    <span class="link-tip-icon">&#x1F4A1;</span>
+    <div>
+      <strong style="color:var(--text);">Typical Workflow</strong><br/>
+      First call the <a href="swagger_jobs_list.html">Job List API</a> to get a list of jobs with <code>detail_url</code> values.
+      Then pass each <code>detail_url</code> here to extract the full job description, requirements, salary breakdown, company info, and more.
+    </div>
+  </div>
+
+  <!-- Visual flow -->
+  <div class="flow-box">
+    <div class="flow-step"><span class="flow-step-icon">&#x1F4CB;</span><span class="flow-step-label">Job List API</span></div>
+    <span class="flow-arrow">&#x2192;</span>
+    <div class="flow-step"><span class="flow-step-icon">&#x1F517;</span><span class="flow-step-label">detail_url</span></div>
+    <span class="flow-arrow">&#x2192;</span>
+    <div class="flow-step"><span class="flow-step-icon">&#x1F50D;</span><span class="flow-step-label">Job Detail API</span></div>
+    <span class="flow-arrow">&#x2192;</span>
+    <div class="flow-step"><span class="flow-step-icon">&#x1F4CA;</span><span class="flow-step-label">Full Job Data</span></div>
+  </div>
+
+  <div class="section-heading">Endpoints</div>
+
+  <!-- ─── POST /scrape/job-detail ─── -->
+  <div class="endpoint-card" id="card-detail">
+    <div class="endpoint-header" onclick="toggleCard('detail')">
+      <span class="method-badge method-post">POST</span>
+      <span class="endpoint-path">/scrape/job-detail</span>
+      <span class="endpoint-summary">Extract full job information from a specific job detail page URL</span>
+      <span class="chevron" id="chevron-detail">&#9662;</span>
+    </div>
+
+    <div class="endpoint-body" id="body-detail">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('detail','params')">&#x1F4CB; Parameters</button>
+        <button class="tab-btn" onclick="switchTab('detail','try')">&#x25B6; Try it out</button>
+        <button class="tab-btn" onclick="switchTab('detail','responses')">&#x1F4E6; Responses</button>
+        <button class="tab-btn" onclick="switchTab('detail','schema')">&#x1F5C2; Schema</button>
+      </div>
+
+      <!-- PARAMS -->
+      <div class="tab-panel active" id="detail-params">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">All parameters are sent as a JSON body. Fields marked <span class="req-badge req-required">required</span> must always be present.</p>
+
+        <table class="fields-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description &amp; Notes</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="field-name">target</span></td>
+              <td><span class="field-type">string</span></td>
+              <td><span class="req-badge req-required">required</span></td>
+              <td>
+                <div class="field-desc">Name of the job portal. Tells the scraper which parser/extractor to use for the detail page structure.</div>
+                <div class="field-enum"><span class="enum-val">linkedin</span><span class="enum-val">naukri</span><span class="enum-val">indeed</span><span class="enum-val">glassdoor</span><span class="enum-val">infosys</span><span class="enum-val">tcs</span><span class="enum-val">wipro</span><span class="enum-val">custom</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">target_url</span></td>
+              <td><span class="field-type">string (uri)</span></td>
+              <td><span class="req-badge req-required">required</span></td>
+              <td>
+                <div class="field-desc">Base URL of the job portal (home / listing page URL). Used for resolving relative links and validating the domain of <code>detail_url</code>.</div>
+                <div class="field-enum"><span class="enum-val">https://career.infosys.com/jobs</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">detail_url</span></td>
+              <td><span class="field-type">string (uri)</span></td>
+              <td><span class="req-badge req-required">required</span></td>
+              <td>
+                <div class="field-desc">The specific job detail page URL to scrape. This is typically the <code>detail_url</code> returned by the Job List API for each job item.</div>
+                <div class="field-enum"><span class="enum-val">https://career.infosys.com/jobdesc?jobReferenceCode=IN-EXT-00001234</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">extract_fields</span></td>
+              <td><span class="field-type">array[string]</span></td>
+              <td><span class="req-badge req-optional">optional</span></td>
+              <td>
+                <div class="field-desc">Whitelist of fields to extract. If omitted, all available fields are returned.</div>
+                <div class="field-enum">
+                  <span class="enum-val">title</span><span class="enum-val">company</span><span class="enum-val">description</span>
+                  <span class="enum-val">responsibilities</span><span class="enum-val">requirements</span>
+                  <span class="enum-val">skills</span><span class="enum-val">salary</span>
+                  <span class="enum-val">location</span><span class="enum-val">experience</span>
+                  <span class="enum-val">education</span><span class="enum-val">benefits</span>
+                  <span class="enum-val">company_info</span><span class="enum-val">apply_url</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">render_js</span></td>
+              <td><span class="field-type">boolean</span></td>
+              <td><span class="req-badge req-optional">optional</span></td>
+              <td>
+                <div class="field-desc">When <code>true</code>, uses a headless browser to render JavaScript before scraping (slower but more complete). Default: <code>false</code>. Enable for portals like LinkedIn that lazy-load content.</div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">include_raw_html</span></td>
+              <td><span class="field-type">boolean</span></td>
+              <td><span class="req-badge req-optional">optional</span></td>
+              <td><div class="field-desc">When <code>true</code>, includes the raw HTML of the detail page in the response under <code>raw_html</code>. Useful for custom parsing pipelines. Default: <code>false</code>.</div></td>
+            </tr>
+            <tr>
+              <td><span class="field-name">language</span></td>
+              <td><span class="field-type">string</span></td>
+              <td><span class="req-badge req-optional">optional</span></td>
+              <td>
+                <div class="field-desc">Language code for the response text extraction. If the job page is in another language, we auto-translate. Default: <code>en</code>.</div>
+                <div class="field-enum"><span class="enum-val">en</span><span class="enum-val">hi</span><span class="enum-val">de</span><span class="enum-val">fr</span><span class="enum-val">ar</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">proxy</span></td>
+              <td><span class="field-type">object</span></td>
+              <td><span class="req-badge req-optional">optional</span></td>
+              <td>
+                <div class="field-desc">Override proxy for geo-locked portals.</div>
+                <div class="field-enum"><span class="enum-val">{ "country": "IN", "type": "residential" }</span></div>
+              </td>
+            </tr>
+            <tr>
+              <td><span class="field-name">cache</span></td>
+              <td><span class="field-type">object</span></td>
+              <td><span class="req-badge req-optional">optional</span></td>
+              <td>
+                <div class="field-desc">Cache control. Set <code>use_cache: false</code> to always fetch fresh data. Default TTL is 1 hour.</div>
+                <div class="field-enum"><span class="enum-val">{ "use_cache": false }</span><span class="enum-val">{ "use_cache": true, "ttl_minutes": 60 }</span></div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- What gets extracted -->
+        <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);margin:24px 0 10px;">Extracted Fields in Response</p>
+        <div class="extracted-grid">
+          <div class="extracted-item"><div class="ei-label">Job Title</div><div class="ei-val">title</div></div>
+          <div class="extracted-item"><div class="ei-label">Company Name</div><div class="ei-val">company.name</div></div>
+          <div class="extracted-item"><div class="ei-label">Full Description</div><div class="ei-val">description</div></div>
+          <div class="extracted-item"><div class="ei-label">Responsibilities</div><div class="ei-val">responsibilities[]</div></div>
+          <div class="extracted-item"><div class="ei-label">Requirements</div><div class="ei-val">requirements[]</div></div>
+          <div class="extracted-item"><div class="ei-label">Tech Skills</div><div class="ei-val">skills[]</div></div>
+          <div class="extracted-item"><div class="ei-label">Salary Range</div><div class="ei-val">salary.range</div></div>
+          <div class="extracted-item"><div class="ei-label">Education</div><div class="ei-val">education[]</div></div>
+          <div class="extracted-item"><div class="ei-label">Benefits</div><div class="ei-val">benefits[]</div></div>
+          <div class="extracted-item"><div class="ei-label">Apply URL</div><div class="ei-val">apply_url</div></div>
+          <div class="extracted-item"><div class="ei-label">Company Info</div><div class="ei-val">company.about</div></div>
+          <div class="extracted-item"><div class="ei-label">Posted Date</div><div class="ei-val">date_posted</div></div>
+        </div>
+      </div>
+
+      <!-- TRY IT -->
+      <div class="tab-panel" id="detail-try">
+        <div class="try-panel">
+          <div class="editor-toolbar">
+            <span class="editor-label">POST &nbsp;/scrape/job-detail &nbsp;&middot;&nbsp; application/json</span>
+            <div class="btn-group">
+              <button class="btn btn-reset" onclick="resetDetailEditor()">&#x21BA; Reset</button>
+              <button class="btn btn-copy" onclick="copyEditor('detail-editor')">&#x2398; Copy</button>
+              <button class="btn btn-execute" id="exec-detail-btn" onclick="executeRequest('detail')">&#x25B6; Execute</button>
+            </div>
+          </div>
+          <textarea class="json-editor" id="detail-editor" spellcheck="false"></textarea>
+        </div>
+        <div class="response-section">
+          <div class="response-title">Response <span id="detail-loading" style="display:none"><span class="spinner"></span></span></div>
+          <div class="response-box">
+            <div class="response-status-bar">
+              <span class="status-pill status-idle" id="detail-status-pill">IDLE</span>
+              <span id="detail-status-text" style="color:var(--muted);font-size:12px;">Execute a request to see the response</span>
+              <span class="response-time" id="detail-resp-time"></span>
+            </div>
+            <pre class="response-body" id="detail-response-body">// Response will appear here...</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESPONSES -->
+      <div class="tab-panel" id="detail-responses">
+        <div class="sample-tabs">
+          <button class="sample-tab-btn active" onclick="showSample('detail', 200, this)">200 OK</button>
+          <button class="sample-tab-btn" onclick="showSample('detail', 400, this)">400 Bad Request</button>
+          <button class="sample-tab-btn" onclick="showSample('detail', 404, this)">404 Not Found</button>
+          <button class="sample-tab-btn" onclick="showSample('detail', 500, this)">500 Server Error</button>
+        </div>
+        <div id="detail-sample-200"><pre class="schema-block" id="detail-sample-200-code"></pre></div>
+        <div id="detail-sample-400" style="display:none"><pre class="schema-block" id="detail-sample-400-code"></pre></div>
+        <div id="detail-sample-404" style="display:none"><pre class="schema-block" id="detail-sample-404-code"></pre></div>
+        <div id="detail-sample-500" style="display:none"><pre class="schema-block" id="detail-sample-500-code"></pre></div>
+        <table class="err-code-table">
+          <thead><tr><th>HTTP Code</th><th>Meaning</th><th>Common Cause</th></tr></thead>
+          <tbody>
+            <tr><td><span class="http-code c200">200</span></td><td>Success</td><td>Job detail extracted successfully</td></tr>
+            <tr><td><span class="http-code c400">400</span></td><td>Bad Request</td><td>Missing required fields or invalid JSON body</td></tr>
+            <tr><td><span class="http-code c400">401</span></td><td>Unauthorized</td><td>Missing or invalid API key</td></tr>
+            <tr><td><span class="http-code c400">403</span></td><td>Forbidden</td><td>Portal blocked the scraper; try enabling render_js or using proxy</td></tr>
+            <tr><td><span class="http-code c400">404</span></td><td>Not Found</td><td>detail_url returned a 404 — job may have been removed</td></tr>
+            <tr><td><span class="http-code c500">500</span></td><td>Server Error</td><td>Scraper engine / parsing failure</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SCHEMA -->
+      <div class="tab-panel" id="detail-schema">
+        <div style="margin-bottom:16px;"><span class="info-pill">&#x1F4E5; Request Schema</span></div>
+        <pre class="schema-block" id="detail-request-schema"></pre>
+        <div style="margin:20px 0 16px;"><span class="info-pill">&#x1F4E4; Response Schema</span></div>
+        <pre class="schema-block" id="detail-response-schema"></pre>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="copied-toast" id="toast">&#x2714; Copied to clipboard</div>
+
+<script>
+function hl(json) {
+  if (typeof json !== 'string') json = JSON.stringify(json, null, 2);
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(?:\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function(m) {
+      var cls = 'json-num';
+      if (/^"/.test(m)) { cls = /:$/.test(m) ? 'json-key' : 'json-str'; }
+      else if (/true|false/.test(m)) cls = 'json-bool';
+      else if (/null/.test(m)) cls = 'json-null';
+      return '<span class="' + cls + '">' + m + '</span>';
+    });
+}
+
+var DETAIL_DEFAULT = {
+  target: "infosys",
+  target_url: "https://career.infosys.com/jobs",
+  detail_url: "https://career.infosys.com/jobdesc?jobReferenceCode=IN-EXT-00001234",
+  extract_fields: ["title","company","description","responsibilities","requirements","skills","salary","benefits","apply_url"],
+  render_js: false,
+  include_raw_html: false,
+  language: "en",
+  proxy: { country: "IN", type: "residential" },
+  cache: { use_cache: true, ttl_minutes: 60 }
+};
+
+var SAMPLES = {
+  detail: {
+    200: {
+      status: "success",
+      request_id: "req_d9f1a3c7",
+      scraped_at: "2026-11-17T16:45:00Z",
+      target: "infosys",
+      target_url: "https://career.infosys.com/jobs",
+      detail_url: "https://career.infosys.com/jobdesc?jobReferenceCode=IN-EXT-00001234",
+      cached: false,
+      job: {
+        job_id: "IN-EXT-00001234",
+        title: "Senior Software Engineer – Backend (Java/Spring Boot)",
+        date_posted: "2026-11-10",
+        date_expires: "2026-12-10",
+        employment_type: "Full-Time",
+        location: { city: "Bengaluru", state: "Karnataka", country: "India", remote: false },
+        experience: { min_years: 4, max_years: 8, level: "Senior" },
+        salary: { currency: "INR", min: 1800000, max: 2800000, period: "annual", display: "18 LPA - 28 LPA" },
+        company: { name: "Infosys Limited", website: "https://www.infosys.com", industry: "IT Services", size: "250,000+", about: "Infosys is a global leader in next-generation digital services and consulting." },
+        description: "We are looking for a Senior Software Engineer to join our digital banking team. You will design and build scalable backend services powering millions of transactions daily.",
+        responsibilities: [ "Design and develop high-performance REST APIs using Java Spring Boot", "Collaborate with product and frontend teams to define API contracts", "Lead code reviews and mentor junior engineers", "Optimize database queries and implement caching strategies", "Participate in on-call rotation for production systems" ],
+        requirements: [ "4+ years of experience with Java and Spring Boot", "Strong understanding of microservices architecture and REST APIs", "Experience with PostgreSQL or MySQL", "Familiarity with Docker, Kubernetes, and CI/CD pipelines", "Excellent problem-solving and communication skills" ],
+        skills: { required: ["Java","Spring Boot","Microservices","REST APIs","PostgreSQL"], good_to_have: ["Kafka","Redis","AWS","Docker","Kubernetes"] },
+        education: ["B.E / B.Tech (CS, IT or related)", "MCA", "M.Tech"],
+        benefits: ["Health Insurance","Provident Fund","Paid Leave","Remote Work Options","Stock Options","Annual Bonus"],
+        apply_url: "https://career.infosys.com/apply/IN-EXT-00001234"
+      }
+    },
+    400: {
+      status: "error",
+      request_id: "req_bad002",
+      error: { code: "MISSING_REQUIRED_FIELD", message: "The 'detail_url' field is required but was not provided.", field: "detail_url", docs: "https://docs.jobscraper.io/api/job-detail#required-fields" }
+    },
+    404: {
+      status: "error",
+      request_id: "req_nf003",
+      error: { code: "JOB_NOT_FOUND", message: "The job listing at the provided detail_url no longer exists. It may have been removed by the portal.", detail_url: "https://career.infosys.com/jobdesc?jobReferenceCode=IN-EXT-00001234", http_status_from_portal: 404 }
+    },
+    500: {
+      status: "error",
+      request_id: "req_srv999",
+      error: { code: "PARSER_FAILURE", message: "Failed to extract structured data from the job page. The portal's HTML structure may have changed.", retryable: true, retry_after_seconds: 60, suggestion: "Try setting render_js: true if the portal uses JavaScript to load content." }
+    }
+  }
+};
+
+var DETAIL_REQ_SCHEMA = '{\n  "type": "object",\n  "required": ["target", "target_url", "detail_url"],\n  "properties": {\n    "target":           { "type": "string",  "description": "Portal identifier" },\n    "target_url":       { "type": "string",  "format": "uri", "description": "Portal base/listing URL" },\n    "detail_url":       { "type": "string",  "format": "uri", "description": "Job detail page URL to scrape" },\n    "extract_fields":   { "type": "array",   "items": {"type":"string"}, "description": "Whitelist of fields to extract" },\n    "render_js":        { "type": "boolean", "default": false, "description": "Use headless browser for JS-rendered pages" },\n    "include_raw_html": { "type": "boolean", "default": false },\n    "language":         { "type": "string",  "default": "en", "enum": ["en","hi","de","fr","ar"] },\n    "proxy":            { "type": "object",  "properties": {"country":{"type":"string"},"type":{"type":"string"}} },\n    "cache":            { "type": "object",  "properties": {"use_cache":{"type":"boolean"},"ttl_minutes":{"type":"integer"}} }\n  }\n}';
+
+var DETAIL_RESP_SCHEMA = '{\n  "type": "object",\n  "properties": {\n    "status":      { "type": "string", "enum": ["success","error"] },\n    "request_id":  { "type": "string" },\n    "scraped_at":  { "type": "string", "format": "date-time" },\n    "target":      { "type": "string" },\n    "target_url":  { "type": "string" },\n    "detail_url":  { "type": "string" },\n    "cached":      { "type": "boolean" },\n    "job": {\n      "type": "object",\n      "properties": {\n        "job_id":          { "type": "string" },\n        "title":           { "type": "string" },\n        "date_posted":     { "type": "string", "format": "date" },\n        "date_expires":    { "type": "string", "format": "date" },\n        "employment_type": { "type": "string" },\n        "location": {\n          "type": "object",\n          "properties": {"city":{"type":"string"},"state":{"type":"string"},"country":{"type":"string"},"remote":{"type":"boolean"}}\n        },\n        "experience":  { "type": "object", "properties": {"min_years":{"type":"integer"},"max_years":{"type":"integer"},"level":{"type":"string"}} },\n        "salary": {\n          "type": "object",\n          "properties": {"currency":{"type":"string"},"min":{"type":"integer"},"max":{"type":"integer"},"period":{"type":"string"},"display":{"type":"string"}}\n        },\n        "company": {\n          "type": "object",\n          "properties": {"name":{"type":"string"},"website":{"type":"string"},"industry":{"type":"string"},"size":{"type":"string"},"about":{"type":"string"}}\n        },\n        "description":       { "type": "string" },\n        "responsibilities":  { "type": "array", "items": {"type":"string"} },\n        "requirements":      { "type": "array", "items": {"type":"string"} },\n        "skills": {\n          "type": "object",\n          "properties": {"required":{"type":"array","items":{"type":"string"}},"good_to_have":{"type":"array","items":{"type":"string"}}}\n        },\n        "education":  { "type": "array", "items": {"type":"string"} },\n        "benefits":   { "type": "array", "items": {"type":"string"} },\n        "apply_url":  { "type": "string", "format": "uri" }\n      }\n    }\n  }\n}';
+
+function toggleCard(id) {
+  var body = document.getElementById('body-'+id);
+  var chevron = document.getElementById('chevron-'+id);
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+}
+
+function switchTab(card, tab) {
+  var body = document.getElementById('body-'+card);
+  var tabNames = ['params','try','responses','schema'];
+  body.querySelectorAll('.tab-btn').forEach(function(b, i) { b.classList.toggle('active', tabNames[i] === tab); });
+  body.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  document.getElementById(card+'-'+tab).classList.add('active');
+}
+
+function resetDetailEditor() {
+  document.getElementById('detail-editor').value = JSON.stringify(DETAIL_DEFAULT, null, 2);
+}
+
+function copyEditor(id) {
+  navigator.clipboard.writeText(document.getElementById(id).value);
+  var t = document.getElementById('toast');
+  t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2000);
+}
+
+function showSample(card, code, btn) {
+  ['200','400','404','500'].forEach(function(c) {
+    var el = document.getElementById(card+'-sample-'+c);
+    if (el) el.style.display = 'none';
+  });
+  document.getElementById(card+'-sample-'+code).style.display = 'block';
+  document.querySelectorAll('#body-'+card+' .sample-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+function executeRequest(card) {
+  var btn = document.getElementById('exec-'+card+'-btn');
+  var loading = document.getElementById(card+'-loading');
+  var statusPill = document.getElementById(card+'-status-pill');
+  var statusText = document.getElementById(card+'-status-text');
+  var respBody = document.getElementById(card+'-response-body');
+  var respTime = document.getElementById(card+'-resp-time');
+  btn.innerHTML = '<span class="spinner"></span> Running...';
+  btn.disabled = true;
+  loading.style.display = 'inline-block';
+  var start = Date.now();
+  setTimeout(function() {
+    var elapsed = Date.now() - start;
+    btn.innerHTML = '&#x25B6; Execute';
+    btn.disabled = false;
+    loading.style.display = 'none';
+    respTime.textContent = elapsed + ' ms';
+    statusPill.className = 'status-pill status-200';
+    statusPill.textContent = '200 OK';
+    statusText.textContent = 'application/json';
+    respBody.innerHTML = hl(SAMPLES[card][200]);
+  }, 1400 + Math.random()*700);
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('body-detail').classList.add('open');
+  document.getElementById('chevron-detail').classList.add('open');
+  document.getElementById('detail-editor').value = JSON.stringify(DETAIL_DEFAULT, null, 2);
+  document.getElementById('detail-sample-200-code').innerHTML = hl(SAMPLES.detail[200]);
+  document.getElementById('detail-sample-400-code').innerHTML = hl(SAMPLES.detail[400]);
+  document.getElementById('detail-sample-404-code').innerHTML = hl(SAMPLES.detail[404]);
+  document.getElementById('detail-sample-500-code').innerHTML = hl(SAMPLES.detail[500]);
+  document.getElementById('detail-request-schema').innerHTML = hl(DETAIL_REQ_SCHEMA);
+  document.getElementById('detail-response-schema').innerHTML = hl(DETAIL_RESP_SCHEMA);
+});
+</script>
+</body>
+</html>
